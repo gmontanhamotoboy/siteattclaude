@@ -40,6 +40,7 @@
 }
 @media(prefers-reduced-motion:reduce){.ad-trilho{transition:none}}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"><body class="bg-[#f2f3f1] text-[#2b2e32] [font-family:'Hanken_Grotesk',sans-serif]">
 <div class="mx-auto max-w-6xl px-5">
@@ -98,8 +99,17 @@
 (()=>{const c=document.getElementById('anuncios'),t=c.querySelector('.ad-trilho'),s=[...t.children],p=c.querySelector('.ad-pontos');
 let i=0,timer,sobre=false,x0=null,dx=0,arrastou=false;
 const parado=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const agendar=()=>{clearTimeout(timer);if(!parado&&!sobre&&x0===null)timer=setTimeout(()=>ir(i+1),5000)};
-function ir(n){i=(n+s.length)%s.length;t.style.transform=`translateX(${-100*i}%)`;s.forEach((e,k)=>e.inert=k!==i);[...p.children].forEach((b,k)=>b.setAttribute('aria-current',k===i));agendar()}
+const cel=matchMedia('(max-width: 767px)');
+const agendar=()=>{clearTimeout(timer);if(parado||sobre||x0!==null)return;
+const v=s[i].querySelector('video'),prox=()=>{timer=setTimeout(()=>ir(i+1),cel.matches?4000:5000)};
+if(!v)return prox();
+v.muted=true;v.loop=!cel.matches;
+v.onended=()=>{if(cel.matches&&x0===null&&s[i].contains(v))ir(i+1)};
+if(v.ended)v.currentTime=0;
+const toca=v.play();
+if(!cel.matches)return prox();
+toca.catch(prox)};
+function ir(n){const antes=i;i=(n+s.length)%s.length;if(i!==antes){s[antes].querySelector('video')?.pause();const v=s[i].querySelector('video');if(v)v.currentTime=0}t.style.transform=`translateX(${-100*i}%)`;s.forEach((e,k)=>e.inert=k!==i);[...p.children].forEach((b,k)=>b.setAttribute('aria-current',k===i));agendar()}
 s.forEach((_,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Anúncio '+(k+1));b.onclick=()=>ir(k);p.append(b)});
 c.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(i+Number(b.dataset.ir)));
 c.onpointerenter=e=>{if(e.pointerType==='mouse'){sobre=true;agendar()}};
@@ -118,7 +128,7 @@ ir(0)})();
 <!-- Espaço livre para novos cards e informações -->
 </section>
 <footer class="bg-black py-6 text-center text-sm text-white border-t border-white/10">© 2026 Montanha Motoboy · CNPJ 66.451.613/0001-53</footer>
-<a href="https://www.instagram.com/gmontanhamotoboy/" aria-label="Instagram" class="fixed bottom-24 right-6 z-40 grid h-14 w-14 place-items-center rounded-full text-white text-sm font-bold shadow-lg bg-linear-45 from-orange-400 to-fuchsia-700">IG</a>
-<a href="https://wa.me/5541987572286?text=Ol%C3%A1,%20gostaria%20de%20solicitar%20um%20frete%20com%20urg%C3%AAncia!" aria-label="WhatsApp" class="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg">Zap</a>
+<a href="https://www.instagram.com/gmontanhamotoboy/" aria-label="Instagram" class="fixed bottom-24 right-6 z-40 grid h-14 w-14 place-items-center rounded-full text-white text-sm font-bold shadow-lg bg-linear-45 from-orange-400 to-fuchsia-700 text-3xl"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+<a href="https://wa.me/5541987572286?text=Ol%C3%A1,%20gostaria%20de%20solicitar%20um%20frete%20com%20urg%C3%AAncia!" aria-label="WhatsApp" class="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg text-3xl"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
 
 </body></html>
